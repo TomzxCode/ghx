@@ -17,7 +17,9 @@ description: >
 provide two kinds of capability:
 
 1. **Cached browsing** — fetches issues, pull requests, and their comments and
-   caches every result to `~/.cache/ghx/cache/<host>/<owner>/<repo>` to minimise
+   caches every result to the SQLite database `~/.cache/ghx/cache/cache.db` by
+   default, or per-repository JSON files under
+   `~/.cache/ghx/cache/<host>/<owner>/<repo>` with `--storage file`, to minimise
    API calls.
 2. **Comment operations** — inline review comments, line-range comments, thread
    replies, pending reviews, and a local "stash" for offline review comments,
@@ -165,9 +167,9 @@ available.
 
 | Command | Cache behaviour |
 |---|---|
-| `cache` | Fetches all issues/PRs (all states, with comments); writes one JSON file each. Each run delta-refreshes; `--if-stale` skips while the cache is fresh. |
+| `cache` | Fetches all issues/PRs (all states, with comments) into the SQLite cache (`~/.cache/ghx/cache/cache.db`; one JSON file per repository with `--storage file`). Each run delta-refreshes; `--if-stale` skips while the cache is fresh. |
 | `issue list` / `pr list` | Reads all cached files and filters in memory when the full cache is fresh; falls back to the GitHub API otherwise. Repeat `--repo` to list several repositories in one run; rows carry their repository label and `--json` becomes an object keyed by repository. |
-| `issue view` / `pr view` | Serves from the per-item file when it is < 60 min old; fetches from the API and updates the cache otherwise. `--refresh` bypasses all cache checks, always fetches from the API, and updates the cache. |
+| `issue view` / `pr view` | Serves from the cached record when it is < 60 min old; fetches from the API and updates the cache otherwise. `--refresh` bypasses all cache checks, always fetches from the API, and updates the cache. |
 | `search issues` / `search prs` | Reads only the local cache, across every cached repository unless `--repo` is given. Never calls the API. |
 
 ---

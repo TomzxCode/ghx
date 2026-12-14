@@ -82,9 +82,6 @@ func Info(msg string, args ...any) { logger.Info(msg, args...) }
 // Warn logs at warn level.
 func Warn(msg string, args ...any) { logger.Warn(msg, args...) }
 
-// Error logs at error level.
-func Error(msg string, args ...any) { logger.Error(msg, args...) }
-
 // timeFormat is the local-time prefix on every log line. Millisecond precision
 // lets lines within the same second be ordered when reading timing logs.
 const timeFormat = "2006-01-02 15:04:05.000"

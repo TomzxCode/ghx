@@ -285,7 +285,7 @@ func nodeToIssue(n *issueNode) *Issue {
 		issue.Assignees = append(issue.Assignees, a.actor())
 	}
 	for _, l := range n.Labels.Nodes {
-		issue.Labels = append(issue.Labels, Label{Name: l.Name, Color: l.Color})
+		issue.Labels = append(issue.Labels, Label(l))
 	}
 	if n.Milestone != nil {
 		issue.Milestone = &Milestone{Number: n.Milestone.Number, Title: n.Milestone.Title}
@@ -324,7 +324,7 @@ func nodeToPR(n *prNode) *PullRequest {
 		pr.Assignees = append(pr.Assignees, a.actor())
 	}
 	for _, l := range n.Labels.Nodes {
-		pr.Labels = append(pr.Labels, Label{Name: l.Name, Color: l.Color})
+		pr.Labels = append(pr.Labels, Label(l))
 	}
 	if n.Milestone != nil {
 		pr.Milestone = &Milestone{Number: n.Milestone.Number, Title: n.Milestone.Title}
@@ -367,12 +367,7 @@ func applyMergeFacts(pr *PullRequest, mergeable, mergeState string, lastEditedAt
 	pr.LastEditedAt = lastEditedAt
 	pr.ClosingIssues = make([]ClosingIssue, 0, len(issues))
 	for _, issue := range issues {
-		pr.ClosingIssues = append(pr.ClosingIssues, ClosingIssue{
-			Number: issue.Number,
-			Title:  issue.Title,
-			State:  issue.State,
-			URL:    issue.URL,
-		})
+		pr.ClosingIssues = append(pr.ClosingIssues, ClosingIssue(issue))
 	}
 }
 
@@ -480,7 +475,7 @@ func searchNodeToIssue(n *searchNode) *Issue {
 		issue.Assignees = append(issue.Assignees, a.actor())
 	}
 	for _, l := range n.Labels.Nodes {
-		issue.Labels = append(issue.Labels, Label{Name: l.Name, Color: l.Color})
+		issue.Labels = append(issue.Labels, Label(l))
 	}
 	if n.Milestone != nil {
 		issue.Milestone = &Milestone{Number: n.Milestone.Number, Title: n.Milestone.Title}
@@ -518,7 +513,7 @@ func searchNodeToPR(n *searchNode) *PullRequest {
 		pr.Assignees = append(pr.Assignees, a.actor())
 	}
 	for _, l := range n.Labels.Nodes {
-		pr.Labels = append(pr.Labels, Label{Name: l.Name, Color: l.Color})
+		pr.Labels = append(pr.Labels, Label(l))
 	}
 	if n.Milestone != nil {
 		pr.Milestone = &Milestone{Number: n.Milestone.Number, Title: n.Milestone.Title}

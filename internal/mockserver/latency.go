@@ -15,9 +15,6 @@ import (
 type LatencyModel struct {
 	// Samples maps an operation kind to observed durations, in milliseconds.
 	Samples map[string][]int64
-	// ResponseBytes maps an operation kind to observed response payload sizes in
-	// bytes, so a scenario can also model payload size alongside latency.
-	ResponseBytes map[string][]int64
 	// Seed makes sampling deterministic.
 	Seed int64
 }
@@ -27,9 +24,8 @@ type LatencyModel struct {
 // model tolerates forward-compatible additions.
 func NewLatencyModel(events []telemetry.StoredEvent, seed int64) *LatencyModel {
 	m := &LatencyModel{
-		Samples:       map[string][]int64{},
-		ResponseBytes: map[string][]int64{},
-		Seed:          seed,
+		Samples: map[string][]int64{},
+		Seed:    seed,
 	}
 	for _, e := range events {
 		if e.Kind == "" {
@@ -38,14 +34,8 @@ func NewLatencyModel(events []telemetry.StoredEvent, seed int64) *LatencyModel {
 		if e.DurationMs > 0 {
 			m.Samples[e.Kind] = append(m.Samples[e.Kind], e.DurationMs)
 		}
-		if e.ResponseBytes > 0 {
-			m.ResponseBytes[e.Kind] = append(m.ResponseBytes[e.Kind], int64(e.ResponseBytes))
-		}
 	}
 	for _, s := range m.Samples {
-		sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
-	}
-	for _, s := range m.ResponseBytes {
 		sort.Slice(s, func(i, j int) bool { return s[i] < s[j] })
 	}
 	return m
@@ -84,17 +74,4 @@ func (m *LatencyModel) Sample(kind string, rng *rand.Rand) time.Duration {
 	}
 	ms := samples[rng.Intn(len(samples))]
 	return time.Duration(ms) * time.Millisecond
-}
-
-// SampleResponseBytes returns a response payload size drawn from the recorded
-// distribution for kind, or zero when the kind has no size samples.
-func (m *LatencyModel) SampleResponseBytes(kind string, rng *rand.Rand) int {
-	if m == nil || rng == nil {
-		return 0
-	}
-	samples := m.ResponseBytes[kind]
-	if len(samples) == 0 {
-		return 0
-	}
-	return int(samples[rng.Intn(len(samples))])
 }
