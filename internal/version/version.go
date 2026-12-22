@@ -10,10 +10,6 @@ var (
 	version string
 )
 
-func Set(v string) {
-	version = v
-}
-
 func Get() string {
 	once.Do(func() {
 		if version != "" {

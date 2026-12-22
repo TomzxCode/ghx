@@ -938,7 +938,7 @@ func matchSearchFilters(issue *github.Issue, q string) bool {
 				return false
 			}
 		case strings.HasPrefix(part, "label:"):
-			label := strings.Trim(part, `label:"`)
+			label := strings.Trim(strings.TrimPrefix(part, "label:"), `"`)
 			found := false
 			for _, l := range issue.Labels {
 				if strings.EqualFold(l.Name, label) {
@@ -994,7 +994,7 @@ func matchSearchFiltersPR(pr *github.PullRequest, q string) bool {
 				return false
 			}
 		case strings.HasPrefix(part, "label:"):
-			label := strings.Trim(part, `label:"`)
+			label := strings.Trim(strings.TrimPrefix(part, "label:"), `"`)
 			found := false
 			for _, l := range pr.Labels {
 				if strings.EqualFold(l.Name, label) {
